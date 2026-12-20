@@ -1,1 +1,1 @@
-lame -V2 track3.wav track3.mp3
+lame -V2 tiger.wav tiger.mp3
