@@ -1,6 +1,11 @@
 player = {}
 player.__index = player
 
+circle = {
+    x = 97,
+    y = 64,
+}
+
 function player.new(x, y)
     local self = setmetatable({}, player)
     self.x = x
@@ -10,7 +15,7 @@ function player.new(x, y)
     self.running_animation_legs_frame = 1
     self.running_animation_torso = {0, 0, 2, 4, 4, 2}
     self.running_animation_torso_frame = 1
-    self.animation_speed = 0.05
+    self.animation_speed = 0.1
     return self
 end
 
@@ -36,14 +41,25 @@ function player:update()
 end
 
 function _init()
-    player = player.new(0, 0)
+    palt(10, true) 
+	palt(0, false)
+    player = player.new(20, 68)
 end
 
 function _update60()
     player:update()
+    circle.x = circle.x - 1.5
+
+    if circle.x < 0 then
+        circle.x = 97
+    end
 end
 
 function _draw()
     cls()
+    map(0, 0)
+
     player:draw()
+    circfill(circle.x, circle.y, 1, 8)
+    spr(128, 97, 50, 4, 4)
 end
