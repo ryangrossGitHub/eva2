@@ -8,5 +8,5 @@ end
 
 function _draw()
     cls()
-    print("Hello World!", 10, 10, 7)
+    spr(0, 20, 20, 4, 4)
 end
