@@ -1,0 +1,166 @@
+player = {}
+player.__index = player
+
+function player.new(x, y)
+    local self = setmetatable({}, player)
+    self.x = x
+    self.y = y
+    self.flip = false
+    self.legs_action = "idle"
+    self.torso_action = "idle"
+    self.run_animation_legs = {32, 34, 36}
+    self.run_animation_torso = {0, 0, 2, 4, 4, 2}
+    self.jump_animation = {6, 8}
+    self.legs_idle = 32
+    self.fire_0 = 12
+    self.fire_45 = 44
+    self.fire_n45 = 46
+    self.fire_90 = 10
+    self.prone = 38
+    self.run_animation_legs_frame = 1
+    self.run_animation_torso_frame = 1
+    self.jump_animation_frame = 1
+    self.jump_animation_flip = false
+    self.animation_speed = 0.1
+    self.animation_speed_jump = 0.2
+    return self
+end
+
+function player:jump()
+    self.torso_action = "jump"
+    self.legs_action = "jump"
+end
+
+function player:pronee()
+    self.torso_action = "prone"
+    self.legs_action = "prone"
+end
+
+function player:set_flip(flip)
+    self.flip = flip
+end
+
+function player:set_run(run)
+    if run then
+        self.legs_action = "run"
+        self.torso_action = "run"
+    else
+        self.legs_action = "idle"
+        self.torso_action = "idle"
+    end
+end
+
+function player:draw()
+    if self.legs_action == "run" or self.legs_action == "idle" then
+        self:draw_legs_run()
+    end
+
+    if self.torso_action == "run" or self.torso_action == "idle" then
+        self:draw_torso_run()
+    elseif self.torso_action == "jump" then
+        self:draw_jump()
+    elseif self.torso_action == "prone" then
+        self:draw_prone()
+    elseif self.torso_action == "fire_0" then
+        self:draw_torso_fire_0()
+    elseif self.torso_action == "fire_45" then
+        self:draw_torso_fire_45()
+    elseif self.torso_action == "fire_n45" then
+        self:draw_torso_fire_n45()
+    elseif self.torso_action == "fire_90" then
+        self:draw_torso_fire_90()
+    end
+end
+
+function player:draw_torso_run()
+    if self.run_animation_torso_frame > #self.run_animation_torso + 1  then
+        self.run_animation_torso_frame = 1
+    end
+
+    local offset = 3
+
+    if self.flip then
+        offset = -3
+    end
+    spr(self.run_animation_torso[flr(self.run_animation_torso_frame)], self.x + offset, self.y, 2, 2, self.flip, false)
+end
+
+function player:draw_legs_run()
+    if self.run_animation_legs_frame > #self.run_animation_legs + 1  then
+        self.run_animation_legs_frame = 1
+    end
+    spr(self.run_animation_legs[flr(self.run_animation_legs_frame)], self.x, self.y + 16, 2, 2, self.flip, false)
+end
+
+function player:draw_torso_fire_0()
+    local offset = -4
+
+    if self.flip then
+        offset = -12
+    end
+    spr(self.fire_0, self.x + offset, self.y, 4, 2, self.flip, false)
+end
+
+function player:draw_torso_fire_45()
+    local offset = 2
+
+    if self.flip then
+        offset = -2
+    end
+    spr(self.fire_45, self.x + offset, self.y, 2, 2, self.flip, false)
+end
+
+function player:draw_torso_fire_n45()
+    local offset = 2
+
+    if self.flip then
+        offset = -2
+    end
+    spr(self.fire_n45, self.x + offset, self.y, 2, 2, self.flip, false)
+end
+
+function player:draw_torso_fire_90()
+    local offset = 2
+
+    if self.flip then
+        offset = -2
+    end
+    spr(self.fire_90, self.x + offset, self.y - 16, 2, 4, self.flip, false)
+end
+
+function player:draw_jump()
+    if self.jump_animation_frame > #self.jump_animation + 1  then
+        self.jump_animation_frame = 1
+        self.jump_animation_flip = not self.jump_animation_flip
+    end
+
+    local flip_y = self.jump_animation_flip
+    if self.flip then
+        flip_y = not flip_y
+    end
+    spr(self.jump_animation[flr(self.jump_animation_frame)], self.x, self.y, 2, 2, self.jump_animation_flip, flip_y)
+end
+
+function player:draw_prone()
+    spr(self.prone, self.x, self.y + 16, 4, 2, self.flip, false)
+end
+
+function player:update()
+    if self.legs_action == "run" then
+        self.run_animation_legs_frame = self.run_animation_legs_frame + self.animation_speed
+    elseif self.legs_action == "idle" then
+        if self.run_animation_legs_frame != 1 and self.run_animation_legs_frame < #self.run_animation_legs + 1 then
+            self.run_animation_legs_frame = self.run_animation_legs_frame + self.animation_speed
+        end
+    end
+
+    if self.torso_action == "run" then
+        self.run_animation_torso_frame = self.run_animation_torso_frame + self.animation_speed
+    elseif self.torso_action == "idle" then
+        if self.run_animation_torso_frame != 1 and self.run_animation_torso_frame < #self.run_animation_torso + 1 then
+            self.run_animation_torso_frame = self.run_animation_torso_frame + self.animation_speed
+        end
+    elseif self.torso_action == "jump" then
+        self.jump_animation_frame = self.jump_animation_frame + self.animation_speed_jump
+    end
+end
