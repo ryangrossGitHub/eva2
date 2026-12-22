@@ -26,6 +26,22 @@ function player.new(x, y)
     return self
 end
 
+function player:look_side()
+    self.torso_action = "fire_0"
+end
+
+function player:look_up()
+    self.torso_action = "fire_90"
+end
+
+function player:look_up_45()
+    self.torso_action = "fire_45"
+end
+
+function player:look_down_45()
+    self.torso_action = "fire_n45"
+end
+
 function player:jump()
     self.torso_action = "jump"
     self.legs_action = "jump"
@@ -40,12 +56,18 @@ function player:set_flip(flip)
     self.flip = flip
 end
 
-function player:set_run(run)
+function player:set_legs_run(run)
     if run then
         self.legs_action = "run"
-        self.torso_action = "run"
     else
         self.legs_action = "idle"
+    end
+end
+
+function player:set_torso_run(run)
+    if run then
+        self.torso_action = "run"
+    else
         self.torso_action = "idle"
     end
 end
