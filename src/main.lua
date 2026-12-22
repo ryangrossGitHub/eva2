@@ -43,7 +43,7 @@ end
 function _init()
     palt(10, true) 
 	palt(0, false)
-    player = player.new(20, 68)
+    player = player.new(20, 78)
 end
 
 function _update60()
@@ -60,6 +60,6 @@ function _draw()
     map(0, 0)
 
     player:draw()
-    circfill(circle.x, circle.y, 1, 8)
+    circfill(circle.x, circle.y, 2, 8)
     spr(128, 97, 50, 4, 4)
 end
