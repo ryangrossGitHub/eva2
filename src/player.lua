@@ -8,7 +8,8 @@ function player.new(x, y)
     self.velocity = 0
     self.max_velocity = 4
     self.gravity = 0.25
-    self.jump_force = -4.2
+    self.jump_force = -5.2
+    self.jump_start = false
     self.grounded = false
     self.flip = false
     self.legs_action = "idle"
@@ -90,13 +91,15 @@ function player:look_down_45()
 end
 
 function player:jump()
+    if not self.grounded then
+        return
+    end
     self.torso_action = "jump"
     self.legs_action = "jump"
 
-    if self.grounded then 
-        self.velocity = self.jump_force
-        self.grounded = false
-    end
+    self.velocity = self.jump_force
+    self.jump_start = true
+    self.grounded = false
 end
 
 function player:pronee()
@@ -250,14 +253,21 @@ function player:update()
         self.jump_animation_frame = self.jump_animation_frame + self.animation_speed_jump
     end
 
-    if not self.grounded then
-        self:update_fall()
-    end
-
+    self:update_fall()
     self:update_projectiles()
 end
 
 function player:update_fall()
+    if not self.jump_start and (get_flag(self.x + 4, self.y + 28, 0) or get_flag(self.x + 12, self.y + 28, 0)) then
+        self.velocity = 0
+        self.grounded = true
+        return
+    end
+
+    if self.jump_start then
+        self.jump_start = false
+    end
+
     self.velocity = self.velocity + self.gravity
 
     if self.velocity > self.max_velocity then
@@ -265,12 +275,6 @@ function player:update_fall()
     end
 
     self.y = self.y + self.velocity
-
-    if self.y >= 78 then
-        self.y = 78
-        self.velocity = 0
-        self.grounded = true
-    end
 end
 
 function player:update_projectiles()

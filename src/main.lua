@@ -1,7 +1,7 @@
 function _init()
     palt(10, true) 
 	palt(0, false)
-    player = player.new(20, 78)
+    player = player.new(0, 0)
 end
 
 function _update60()
@@ -86,4 +86,7 @@ function _draw()
 
     player:draw()
     spr(128, 97, 50, 4, 4)
+
+    pset(player.x + 4, player.y + 32, 11)
+    pset(player.x + 12, player.y + 32, 11)
 end
