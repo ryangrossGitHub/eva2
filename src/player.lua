@@ -33,7 +33,7 @@ function player.new(x, y)
     self.fire_cooldown = 0
     self.fire_cooldown_time = 10
     self.jump_cooldown = 0
-    self.jump_cooldown_time = 10
+    self.jump_cooldown_time = 2
     return self
 end
 
@@ -293,7 +293,7 @@ function player:update_projectiles()
     for i = #self.projectiles, 1, -1 do
         local proj = self.projectiles[i]
         proj:update()
-        if proj.x < 0 or proj.x > 128 or proj.y < 0 or proj.y > 128 then
+        if proj.x < cam.x or proj.x > cam.x + 128 or proj.y < cam.y or proj.y > cam.y + 128 then
             del(self.projectiles, proj)
         end
     end

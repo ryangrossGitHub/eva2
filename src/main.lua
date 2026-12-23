@@ -1,3 +1,8 @@
+cam = {
+    x = 0,
+    y = 0
+}
+
 function _init()
     palt(10, true) 
 	palt(0, false)
@@ -78,11 +83,14 @@ function _update60()
     end
 
     player:update()
+
+    cam.x = player.x - 64
 end
 
 function _draw()
     cls()
     map(0, 0)
+    camera(cam.x, cam.y)
 
     player:draw()
     spr(128, 97, 50, 4, 4)
