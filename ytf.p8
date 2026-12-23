@@ -4,6 +4,7 @@ __lua__
 
 #include src/main.lua
 #include src/player.lua
+#include src/projectile.lua
 
 __gfx__
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa7aaaaaaaaaaaaaaaaaaaa444aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

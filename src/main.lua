@@ -1,8 +1,3 @@
-circle = {
-    x = 97,
-    y = 64,
-}
-
 function _init()
     palt(10, true) 
 	palt(0, false)
@@ -10,7 +5,6 @@ function _init()
 end
 
 function _update60()
-    
     if btn(5) and btn(0) then
         player.x = player.x - 1
         player:jump()
@@ -74,12 +68,11 @@ function _update60()
         player:set_torso_run(false)
     end
 
-    player:update()
-    circle.x = circle.x - 1.5
-
-    if circle.x < 0 then
-        circle.x = 97
+    if btn(4) then
+        player:fire()
     end
+
+    player:update()
 end
 
 function _draw()
@@ -87,6 +80,5 @@ function _draw()
     map(0, 0)
 
     player:draw()
-    circfill(circle.x, circle.y, 2, 8)
     spr(128, 97, 50, 4, 4)
 end

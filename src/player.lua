@@ -23,7 +23,49 @@ function player.new(x, y)
     self.jump_animation_flip = false
     self.animation_speed = 0.1
     self.animation_speed_jump = 0.2
+    self.projectiles = {}
+    self.fire_cooldown = 0
+    self.fire_cooldown_time = 10
     return self
+end
+
+function player:fire()
+    if self.fire_cooldown > 0 then
+        return
+    end
+
+    self.fire_cooldown = self.fire_cooldown_time
+
+    local angle = 0
+    local offset_x = 23
+    local offset_y = 11
+    if self.torso_action == "fire_0" then
+        angle = 0
+        if self.flip then offset_x = -8 end
+    elseif self.torso_action == "prone" then
+        angle = 0
+        offset_y = 23
+        offset_x = 32
+        if self.flip then offset_x = -1 end
+    elseif self.torso_action == "fire_45" then
+        angle = 45
+        offset_y = 0
+        offset_x = 17
+        if self.flip then offset_x = -1 end
+    elseif self.torso_action == "fire_n45" then
+        angle = -45
+        offset_y = 15
+        offset_x = 17
+        if self.flip then offset_x = -2 end
+    elseif self.torso_action == "fire_90" then
+        angle = 90
+        offset_y = -12
+        offset_x = 12
+        if self.flip then offset_x = 3 end
+    end
+
+    local new_projectile = projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip)
+    add(self.projectiles, new_projectile)
 end
 
 function player:look_side()
@@ -92,6 +134,8 @@ function player:draw()
     elseif self.torso_action == "fire_90" then
         self:draw_torso_fire_90()
     end
+
+    self:draw_projectiles()
 end
 
 function player:draw_torso_run()
@@ -167,7 +211,17 @@ function player:draw_prone()
     spr(self.prone, self.x, self.y + 16, 4, 2, self.flip, false)
 end
 
+function player:draw_projectiles()
+    for i, proj in ipairs(self.projectiles) do
+        proj:draw()
+    end
+end
+
 function player:update()
+    if self.fire_cooldown > 0 then
+        self.fire_cooldown = self.fire_cooldown - 1
+    end
+
     if self.legs_action == "run" then
         self.run_animation_legs_frame = self.run_animation_legs_frame + self.animation_speed
     elseif self.legs_action == "idle" then
@@ -184,5 +238,17 @@ function player:update()
         end
     elseif self.torso_action == "jump" then
         self.jump_animation_frame = self.jump_animation_frame + self.animation_speed_jump
+    end
+
+    self:update_projectiles()
+end
+
+function player:update_projectiles()
+    for i = #self.projectiles, 1, -1 do
+        local proj = self.projectiles[i]
+        proj:update()
+        if proj.x < 0 or proj.x > 128 or proj.y < 0 or proj.y > 128 then
+            del(self.projectiles, proj)
+        end
     end
 end
