@@ -5,7 +5,7 @@ function _init()
 end
 
 function _update60()
-    if btn(5) then
+    if btn(5) and player.velocity <= 0 then
         player:jump()
 
         if btn(0) then
@@ -69,7 +69,7 @@ function _update60()
         player:set_torso_run(false)
     end
 
-    if not btn(5) and btn(4) then
+    if btn(4) then
         player:fire()
     end
 

@@ -8,7 +8,7 @@ function player.new(x, y)
     self.velocity = 0
     self.max_velocity = 4
     self.gravity = 0.25
-    self.jump_force = -5.2
+    self.jump_force = -5
     self.jump_start = false
     self.grounded = false
     self.flip = false
@@ -32,6 +32,8 @@ function player.new(x, y)
     self.projectiles = {}
     self.fire_cooldown = 0
     self.fire_cooldown_time = 10
+    self.jump_cooldown = 0
+    self.jump_cooldown_time = 10
     return self
 end
 
@@ -94,6 +96,11 @@ function player:jump()
     if not self.grounded then
         return
     end
+
+    if self.jump_cooldown > 0 then
+        return
+    end
+
     self.torso_action = "jump"
     self.legs_action = "jump"
 
@@ -258,13 +265,18 @@ function player:update()
 end
 
 function player:update_fall()
-    if not self.jump_start and (get_flag(self.x + 4, self.y + 28, 0) or get_flag(self.x + 12, self.y + 28, 0)) then
+    if not self.jump_start and 
+        self.velocity >= 0 and -- falling down
+        (get_flag(self.x + 4, self.y + 28, 0) or get_flag(self.x + 12, self.y + 28, 0)) then 
+        
         self.velocity = 0
         self.grounded = true
+        self.jump_cooldown -= 1
         return
     end
 
     if self.jump_start then
+        self.jump_cooldown = self.jump_cooldown_time
         self.jump_start = false
     end
 
