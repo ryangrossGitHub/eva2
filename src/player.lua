@@ -5,6 +5,11 @@ function player.new(x, y)
     local self = setmetatable({}, player)
     self.x = x
     self.y = y
+    self.velocity = 0
+    self.max_velocity = 4
+    self.gravity = 0.25
+    self.jump_force = -4.2
+    self.grounded = false
     self.flip = false
     self.legs_action = "idle"
     self.torso_action = "idle"
@@ -87,6 +92,11 @@ end
 function player:jump()
     self.torso_action = "jump"
     self.legs_action = "jump"
+
+    if self.grounded then 
+        self.velocity = self.jump_force
+        self.grounded = false
+    end
 end
 
 function player:pronee()
@@ -240,7 +250,27 @@ function player:update()
         self.jump_animation_frame = self.jump_animation_frame + self.animation_speed_jump
     end
 
+    if not self.grounded then
+        self:update_fall()
+    end
+
     self:update_projectiles()
+end
+
+function player:update_fall()
+    self.velocity = self.velocity + self.gravity
+
+    if self.velocity > self.max_velocity then
+        self.velocity = self.max_velocity
+    end
+
+    self.y = self.y + self.velocity
+
+    if self.y >= 78 then
+        self.y = 78
+        self.velocity = 0
+        self.grounded = true
+    end
 end
 
 function player:update_projectiles()

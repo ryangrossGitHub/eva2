@@ -5,16 +5,17 @@ function _init()
 end
 
 function _update60()
-    if btn(5) and btn(0) then
-        player.x = player.x - 1
+    if btn(5) then
         player:jump()
-        player:set_flip(true)
-    elseif btn(5) and btn(1) then
-        player.x = player.x + 1
-        player:jump()
-        player:set_flip(false)
-    elseif btn(5) then
-        player:jump()
+
+        if btn(0) then
+            player.x = player.x - 1
+            player:set_flip(true)
+        elseif btn(1) then
+            player.x = player.x + 1
+            player:set_flip(false)
+        end
+
     elseif btn(2) and btn(0) then
         player.x = player.x - 1
         player:look_up_45()
@@ -68,8 +69,12 @@ function _update60()
         player:set_torso_run(false)
     end
 
-    if btn(4) then
+    if not btn(5) and btn(4) then
         player:fire()
+    end
+
+    if not btn(5) and player.velocity < -1.5 then
+        player.velocity *= 0.6 -- cut upward momentum if button is released early
     end
 
     player:update()
