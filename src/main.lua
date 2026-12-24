@@ -88,7 +88,7 @@ function _update60()
 
     player:update()
 
-    cam.x = player.x - 64
+    cam.x = player.x - 24
     if cam.x < 0 then cam.x = 0 end
     if cam.x > LVL_WIDTH - 128 then cam.x = LVL_WIDTH - 128 end
 end

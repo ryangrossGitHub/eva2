@@ -33,21 +33,22 @@ end
 
 function projectile:draw()
     local len = 5
+    local color = 11
     if self.angle == 0 then
-        line(self.x, self.y, self.x+len, self.y, 11)
+        line(self.x, self.y, self.x+len, self.y, color)
     elseif self.angle == 45 then
         if self.flip then
-            line(self.x, self.y, self.x-len, self.y-len, 11)
+            line(self.x, self.y, self.x-len, self.y-len, color)
         else
-            line(self.x, self.y, self.x+len, self.y-len, 11)
+            line(self.x, self.y, self.x+len, self.y-len, color)
         end
     elseif self.angle == -45 then
         if self.flip then
-            line(self.x, self.y, self.x-len, self.y+len, 11)
+            line(self.x, self.y, self.x-len, self.y+len, color)
         else
-            line(self.x, self.y, self.x+len, self.y+len, 11)
+            line(self.x, self.y, self.x+len, self.y+len, color)
         end
     elseif self.angle == 90 then
-        line(self.x, self.y, self.x, self.y-len, 11)
+        line(self.x, self.y, self.x, self.y-len, color)
     end
 end
