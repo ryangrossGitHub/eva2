@@ -95,8 +95,7 @@ end
 
 function _draw()
     cls()
-    map(0, 0)
+    draw_map()
     camera(cam.x, cam.y)
-
     player:draw()
 end

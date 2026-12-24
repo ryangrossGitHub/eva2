@@ -272,9 +272,9 @@ function player:update()
     self:update_fall()
     self:update_projectiles()
 
-    if self.y > 128 then self.y = 0 end
-    if self.x < 0 then self.x = 0 end
-    if self.x > LVL_WIDTH - 16 then self.x = LVL_WIDTH - 16 end
+    if self.y > cam.y + 128 then self.y = cam.y end
+    if self.x < cam.x then self.x = cam.x end
+    if self.x > cam.x + 128 - 16 then self.x = cam.x + 128 - 16 end
 end
 
 function player:update_fall()
