@@ -31,7 +31,7 @@ function player.new(x, y)
     self.animation_speed_jump = 0.2
     self.projectiles = {}
     self.fire_cooldown = 0
-    self.fire_cooldown_time = 10
+    self.fire_cooldown_time = 5
     self.jump_cooldown = 0
     self.jump_cooldown_time = 2
     return self
@@ -72,8 +72,9 @@ function player:fire()
         if self.flip then offset_x = 5 end
     end
 
-    local new_projectile = projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip)
+    local new_projectile = projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip, 3)
     add(self.projectiles, new_projectile)
+    sfx(63)
 end
 
 function player:look_side()

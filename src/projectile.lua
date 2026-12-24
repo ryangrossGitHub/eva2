@@ -1,18 +1,19 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip)
+function projectile.new(x, y, angle, flip, speed)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
     self.angle = angle
     self.flip = flip
+    self.speed = speed
     return self
 end
 
 function projectile:update()
-    local x_speed = 2
-    local y_speed = 2
+    local x_speed = self.speed
+    local y_speed = self.speed
     if self.flip then
         x_speed = -x_speed
     end
@@ -31,5 +32,5 @@ function projectile:update()
 end
 
 function projectile:draw()
-    circfill(self.x, self.y, 1, 8)
+    rectfill(self.x, self.y, self.x+1, self.y+1, 8)
 end

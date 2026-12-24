@@ -7,6 +7,7 @@ function _init()
     palt(10, true) 
 	palt(0, false)
     player = player.new(0, 0)
+    music(0)
 end
 
 function _update60()
