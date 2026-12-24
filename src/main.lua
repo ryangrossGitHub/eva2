@@ -11,16 +11,19 @@ end
 
 function _update60()
     if btn(5) and player.velocity <= 0 then
-        player:jump()
+        if btn(3) and not btn(0) and not btn(1) then
+            player:drop()
+        else
+            player:jump()
 
-        if btn(0) then
-            player.x = player.x - 1
-            player:set_flip(true)
-        elseif btn(1) then
-            player.x = player.x + 1
-            player:set_flip(false)
+            if btn(0) then
+                player.x = player.x - 1
+                player:set_flip(true)
+            elseif btn(1) then
+                player.x = player.x + 1
+                player:set_flip(false)
+            end
         end
-
     elseif btn(2) and btn(0) then
         player.x = player.x - 1
         player:look_up_45()
@@ -85,6 +88,8 @@ function _update60()
     player:update()
 
     cam.x = player.x - 64
+    if cam.x < 0 then cam.x = 0 end
+    if cam.x > LVL_WIDTH - 128 then cam.x = LVL_WIDTH - 128 end
 end
 
 function _draw()
@@ -93,8 +98,4 @@ function _draw()
     camera(cam.x, cam.y)
 
     player:draw()
-    spr(128, 97, 50, 4, 4)
-
-    pset(player.x + 4, player.y + 32, 11)
-    pset(player.x + 12, player.y + 32, 11)
 end

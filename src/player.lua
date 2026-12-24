@@ -45,11 +45,11 @@ function player:fire()
     self.fire_cooldown = self.fire_cooldown_time
 
     local angle = 0
-    local offset_x = 23
-    local offset_y = 11
+    local offset_x = 20
+    local offset_y = 8
     if self.torso_action == "fire_0" then
         angle = 0
-        if self.flip then offset_x = -8 end
+        if self.flip then offset_x = -6 end
     elseif self.torso_action == "prone" then
         angle = 0
         offset_y = 23
@@ -67,9 +67,9 @@ function player:fire()
         if self.flip then offset_x = -2 end
     elseif self.torso_action == "fire_90" then
         angle = 90
-        offset_y = -12
-        offset_x = 12
-        if self.flip then offset_x = 3 end
+        offset_y = -1
+        offset_x = 10
+        if self.flip then offset_x = 5 end
     end
 
     local new_projectile = projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip)
@@ -112,6 +112,14 @@ end
 function player:pronee()
     self.torso_action = "prone"
     self.legs_action = "prone"
+end
+
+function player:drop()
+    if self.y > 80 then return end
+
+    self.velocity = 2
+    self.jump_start = true
+    self.grounded = false
 end
 
 function player:set_flip(flip)
@@ -179,12 +187,12 @@ function player:draw_legs_run()
 end
 
 function player:draw_torso_fire_0()
-    local offset = -4
+    local offset = 2
 
     if self.flip then
-        offset = -12
+        offset = -2
     end
-    spr(self.fire_0, self.x + offset, self.y, 4, 2, self.flip, false)
+    spr(self.fire_0, self.x + offset, self.y, 2, 2, self.flip, false)
 end
 
 function player:draw_torso_fire_45()
@@ -211,7 +219,7 @@ function player:draw_torso_fire_90()
     if self.flip then
         offset = -2
     end
-    spr(self.fire_90, self.x + offset, self.y - 16, 2, 4, self.flip, false)
+    spr(self.fire_90, self.x + offset, self.y, 2, 2, self.flip, false)
 end
 
 function player:draw_jump()
@@ -224,7 +232,7 @@ function player:draw_jump()
     if self.flip then
         flip_y = not flip_y
     end
-    spr(self.jump_animation[flr(self.jump_animation_frame)], self.x, self.y, 2, 2, self.jump_animation_flip, flip_y)
+    spr(self.jump_animation[flr(self.jump_animation_frame)], self.x, self.y + 14, 2, 2, self.jump_animation_flip, flip_y)
 end
 
 function player:draw_prone()
@@ -262,6 +270,10 @@ function player:update()
 
     self:update_fall()
     self:update_projectiles()
+
+    if self.y > 128 then self.y = 0 end
+    if self.x < 0 then self.x = 0 end
+    if self.x > LVL_WIDTH - 16 then self.x = LVL_WIDTH - 16 end
 end
 
 function player:update_fall()
