@@ -53,8 +53,8 @@ function player:fire()
     elseif self.torso_action == "prone" then
         angle = 0
         offset_y = 23
-        offset_x = 32
-        if self.flip then offset_x = -1 end
+        offset_x = 31
+        if self.flip then offset_x = -4 end
     elseif self.torso_action == "fire_45" then
         angle = 45
         offset_y = 0

@@ -32,5 +32,22 @@ function projectile:update()
 end
 
 function projectile:draw()
-    rectfill(self.x, self.y, self.x+1, self.y+1, 8)
+    local len = 5
+    if self.angle == 0 then
+        line(self.x, self.y, self.x+len, self.y, 11)
+    elseif self.angle == 45 then
+        if self.flip then
+            line(self.x, self.y, self.x-len, self.y-len, 11)
+        else
+            line(self.x, self.y, self.x+len, self.y-len, 11)
+        end
+    elseif self.angle == -45 then
+        if self.flip then
+            line(self.x, self.y, self.x-len, self.y+len, 11)
+        else
+            line(self.x, self.y, self.x+len, self.y+len, 11)
+        end
+    elseif self.angle == 90 then
+        line(self.x, self.y, self.x, self.y-len, 11)
+    end
 end
