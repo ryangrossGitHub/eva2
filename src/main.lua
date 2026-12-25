@@ -7,6 +7,10 @@ function _init()
     palt(10, true) 
 	palt(0, false)
     player = player.new(0, 0)
+    add(flying_enemy, flying_enemy.new(64, 85))
+    add(flying_enemy, flying_enemy.new(104, 45))
+    add(flying_enemy, flying_enemy.new(230, 62))
+    add(flying_enemy, flying_enemy.new(300, 35))
     music(0)
 end
 
@@ -88,6 +92,10 @@ function _update60()
 
     player:update()
 
+    for e in all(explosion) do
+        e:update()
+    end
+
     cam.x = player.x - 24
     if cam.x < 0 then cam.x = 0 end
     if cam.x > LVL_WIDTH - 128 then cam.x = LVL_WIDTH - 128 end
@@ -98,4 +106,6 @@ function _draw()
     draw_map()
     camera(cam.x, cam.y)
     player:draw()
+    flying_enemy_draw_all()
+    explosion_draw_all()
 end

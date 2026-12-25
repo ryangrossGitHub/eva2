@@ -52,3 +52,4 @@ function projectile:draw()
         line(self.x, self.y, self.x, self.y-len, color)
     end
 end
+

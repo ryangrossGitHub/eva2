@@ -45,16 +45,16 @@ function player:fire()
     self.fire_cooldown = self.fire_cooldown_time
 
     local angle = 0
-    local offset_x = 20
+    local offset_x = 17
     local offset_y = 8
     if self.torso_action == "fire_0" then
-        angle = 0
         if self.flip then offset_x = -6 end
     elseif self.torso_action == "prone" then
-        angle = 0
         offset_y = 23
         offset_x = 31
         if self.flip then offset_x = -4 end
+    elseif self.torso_action == "jump" then
+        if self.flip then offset_x = -6 end
     elseif self.torso_action == "fire_45" then
         angle = 45
         offset_y = 0
@@ -306,7 +306,22 @@ function player:update_projectiles()
     for i = #self.projectiles, 1, -1 do
         local proj = self.projectiles[i]
         proj:update()
-        if proj.x < cam.x or proj.x > cam.x + 128 or proj.y < cam.y or proj.y > cam.y + 128 then
+
+        local hit = false
+        for e in all(flying_enemy) do
+            if proj.x >= e.x and proj.x < e.x + 16
+            and proj.y >= e.y and proj.y < e.y + 16 then
+                del(flying_enemy, e)
+                del(self.projectiles, proj)
+                add(explosion, explosion.new(e.x - 4, e.y - 8))
+                sfx(62)
+                hit = true
+                break
+            end
+        end
+
+        if not hit and (proj.x < cam.x or proj.x > cam.x + 128
+            or proj.y < cam.y or proj.y > cam.y + 128) then
             del(self.projectiles, proj)
         end
     end
