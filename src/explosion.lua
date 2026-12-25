@@ -29,6 +29,12 @@ function explosion:draw()
     end
 end
 
+function explosion_update_all()
+    for e in all(explosion) do
+        e:update()
+    end
+end
+
 function explosion_draw_all()
     for e in all(explosion) do
         e:draw()

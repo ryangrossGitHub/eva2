@@ -11,7 +11,7 @@ function _init()
     add(flying_enemy, flying_enemy.new(104, 45))
     add(flying_enemy, flying_enemy.new(230, 62))
     add(flying_enemy, flying_enemy.new(300, 35))
-    music(0)
+    -- music(0)
 end
 
 function _update60()
@@ -91,10 +91,9 @@ function _update60()
     end
 
     player:update()
-
-    for e in all(explosion) do
-        e:update()
-    end
+    flying_enemy_update_all()
+    projectile_update_all()
+    explosion_update_all()
 
     cam.x = player.x - 24
     if cam.x < 0 then cam.x = 0 end
@@ -108,4 +107,5 @@ function _draw()
     player:draw()
     flying_enemy_draw_all()
     explosion_draw_all()
+    projectile_draw_all()
 end

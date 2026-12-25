@@ -29,7 +29,6 @@ function player.new(x, y)
     self.jump_animation_flip = false
     self.animation_speed = 0.1
     self.animation_speed_jump = 0.2
-    self.projectiles = {}
     self.fire_cooldown = 0
     self.fire_cooldown_time = 5
     self.jump_cooldown = 0
@@ -72,8 +71,7 @@ function player:fire()
         if self.flip then offset_x = 5 end
     end
 
-    local new_projectile = projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip, 3)
-    add(self.projectiles, new_projectile)
+    add(projectile, projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip, 3, 11))
     sfx(63)
 end
 
@@ -163,8 +161,6 @@ function player:draw()
     elseif self.torso_action == "fire_90" then
         self:draw_torso_fire_90()
     end
-
-    self:draw_projectiles()
 end
 
 function player:draw_torso_run()
@@ -240,12 +236,6 @@ function player:draw_prone()
     spr(self.prone, self.x, self.y + 16, 4, 2, self.flip, false)
 end
 
-function player:draw_projectiles()
-    for i, proj in ipairs(self.projectiles) do
-        proj:draw()
-    end
-end
-
 function player:update()
     if self.fire_cooldown > 0 then
         self.fire_cooldown = self.fire_cooldown - 1
@@ -270,7 +260,6 @@ function player:update()
     end
 
     self:update_fall()
-    self:update_projectiles()
 
     if self.y > cam.y + 128 then self.y = cam.y end
     if self.x < cam.x then self.x = cam.x end
@@ -300,29 +289,4 @@ function player:update_fall()
     end
 
     self.y = self.y + self.velocity
-end
-
-function player:update_projectiles()
-    for i = #self.projectiles, 1, -1 do
-        local proj = self.projectiles[i]
-        proj:update()
-
-        local hit = false
-        for e in all(flying_enemy) do
-            if proj.x >= e.x and proj.x < e.x + 16
-            and proj.y >= e.y and proj.y < e.y + 16 then
-                del(flying_enemy, e)
-                del(self.projectiles, proj)
-                add(explosion, explosion.new(e.x - 4, e.y - 8))
-                sfx(62)
-                hit = true
-                break
-            end
-        end
-
-        if not hit and (proj.x < cam.x or proj.x > cam.x + 128
-            or proj.y < cam.y or proj.y > cam.y + 128) then
-            del(self.projectiles, proj)
-        end
-    end
 end

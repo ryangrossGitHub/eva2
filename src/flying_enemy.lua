@@ -5,7 +5,36 @@ function flying_enemy.new(x, y)
     local self = setmetatable({}, flying_enemy)
     self.x = x
     self.y = y
+    self.speed = 0.2
+    self.fire_speed = 1.5
+    self.fire_cooldown = 0
+    self.fire_cooldown_time = 100
     return self
+end
+
+function flying_enemy:update()
+    if (self.x > cam.x and self.x < cam.x + 128) 
+        and (self.y > cam.y and self.y < cam.y + 128) then
+        
+        self:seek_player()
+        if self.fire_cooldown == 0 then
+            add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8))
+            sfx(63)
+            self.fire_cooldown = self.fire_cooldown_time
+        end
+    end
+
+    if self.fire_cooldown > 0 then
+        self.fire_cooldown -= 1
+    end
+end
+
+function flying_enemy:seek_player()
+    local dx = player.x + 32 - self.x
+    local dy = player.y - self.y
+
+    self.x += mid(-self.speed, dx, self.speed)
+    self.y += mid(-self.speed, dy, self.speed)
 end
 
 function flying_enemy:draw()
@@ -15,5 +44,11 @@ end
 function flying_enemy_draw_all()
     for e in all(flying_enemy) do
         e:draw()
+    end
+end
+
+function flying_enemy_update_all()
+    for e in all(flying_enemy) do
+        e:update()
     end
 end

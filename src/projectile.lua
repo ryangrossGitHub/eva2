@@ -1,13 +1,14 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed)
+function projectile.new(x, y, angle, flip, speed, color)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
     self.angle = angle
     self.flip = flip
     self.speed = speed
+    self.color = color
     return self
 end
 
@@ -33,23 +34,52 @@ end
 
 function projectile:draw()
     local len = 5
-    local color = 11
     if self.angle == 0 then
-        line(self.x, self.y, self.x+len, self.y, color)
+        line(self.x, self.y, self.x+len, self.y, self.color)
     elseif self.angle == 45 then
         if self.flip then
-            line(self.x, self.y, self.x-len, self.y-len, color)
+            line(self.x, self.y, self.x-len, self.y-len, self.color)
         else
-            line(self.x, self.y, self.x+len, self.y-len, color)
+            line(self.x, self.y, self.x+len, self.y-len, self.color)
         end
     elseif self.angle == -45 then
         if self.flip then
-            line(self.x, self.y, self.x-len, self.y+len, color)
+            line(self.x, self.y, self.x-len, self.y+len, self.color)
         else
-            line(self.x, self.y, self.x+len, self.y+len, color)
+            line(self.x, self.y, self.x+len, self.y+len, self.color)
         end
     elseif self.angle == 90 then
-        line(self.x, self.y, self.x, self.y-len, color)
+        line(self.x, self.y, self.x, self.y-len, self.color)
     end
 end
 
+function projectile_draw_all()
+    for p in all(projectile) do
+        p:draw()
+    end
+end
+
+function projectile_update_all()
+    for i = #projectile, 1, -1 do
+        local proj = projectile[i]
+        proj:update()
+
+        local hit = false
+        for e in all(flying_enemy) do
+            if proj.x >= e.x and proj.x < e.x + 16
+            and proj.y >= e.y and proj.y < e.y + 16 then
+                del(flying_enemy, e)
+                del(projectile, proj)
+                add(explosion, explosion.new(e.x - 4, e.y - 8))
+                sfx(62)
+                hit = true
+                break
+            end
+        end
+
+        if not hit and (proj.x < cam.x or proj.x > cam.x + 128
+            or proj.y < cam.y or proj.y > cam.y + 128) then
+            del(projectile, proj)
+        end
+    end
+end
