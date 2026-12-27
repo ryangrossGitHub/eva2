@@ -7,8 +7,9 @@ function flying_enemy.new(x, y)
     self.y = y
     self.speed = 0.2
     self.fire_speed = 1.5
-    self.fire_cooldown = 0
+    self.fire_cooldown = 100
     self.fire_cooldown_time = 100
+    self.hp = 1
     return self
 end
 
@@ -17,7 +18,7 @@ function flying_enemy:update()
         and (self.y > cam.y and self.y < cam.y + 128) then
         
         self:seek_player()
-        if self.fire_cooldown == 0 then
+        if self.fire_cooldown == 0  and abs(flr(player.x - self.x)) < 64 then
             add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8))
             sfx(63)
             self.fire_cooldown = self.fire_cooldown_time

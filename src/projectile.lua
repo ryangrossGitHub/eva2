@@ -68,10 +68,13 @@ function projectile_update_all()
         for e in all(flying_enemy) do
             if proj.x >= e.x and proj.x < e.x + 16
             and proj.y >= e.y and proj.y < e.y + 16 then
-                del(flying_enemy, e)
                 del(projectile, proj)
-                add(explosion, explosion.new(e.x - 4, e.y - 8))
-                sfx(62)
+                e.hp -= 1
+                if e.hp <= 0 then
+                    del(flying_enemy, e)
+                    add(explosion, explosion.new(e.x - 4, e.y - 8))
+                    sfx(62)
+                end
                 hit = true
                 break
             end

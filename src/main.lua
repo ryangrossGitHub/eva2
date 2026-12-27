@@ -7,11 +7,10 @@ function _init()
     palt(10, true) 
 	palt(0, false)
     player = player.new(0, 0)
-    add(flying_enemy, flying_enemy.new(64, 85))
-    add(flying_enemy, flying_enemy.new(104, 45))
-    add(flying_enemy, flying_enemy.new(230, 62))
-    add(flying_enemy, flying_enemy.new(300, 35))
-    -- music(0)
+    for i=1,200 do
+        add(flying_enemy, flying_enemy.new(rnd(LVL_WIDTH), rnd(64)))
+    end
+    music(0)
 end
 
 function _update60()

@@ -46,6 +46,8 @@ function player:fire()
     local angle = 0
     local offset_x = 17
     local offset_y = 8
+    local proj_offset_x = {0, 0, 0}
+    local proj_offset_y = {-4, 0, 4}
     if self.torso_action == "fire_0" then
         if self.flip then offset_x = -6 end
     elseif self.torso_action == "prone" then
@@ -58,20 +60,36 @@ function player:fire()
         angle = 45
         offset_y = 0
         offset_x = 17
-        if self.flip then offset_x = -1 end
+        proj_offset_x = {-4, 0, 4}
+        proj_offset_y = {-4, 0, 4}
+        if self.flip then 
+            offset_x = -1 
+            proj_offset_x = {4, 0, -4}
+            proj_offset_y = {-4, 0, 4}
+        end
     elseif self.torso_action == "fire_n45" then
         angle = -45
         offset_y = 15
         offset_x = 17
-        if self.flip then offset_x = -2 end
+        proj_offset_x = {4, 0, -4}
+        proj_offset_y = {-4, 0, 4}
+        if self.flip then 
+            offset_x = -2 
+            proj_offset_x = {4, 0, -4}
+            proj_offset_y = {4, 0, -4}
+        end
     elseif self.torso_action == "fire_90" then
         angle = 90
         offset_y = -1
         offset_x = 10
+        proj_offset_x = {4, 0, -4}
+        proj_offset_y = {0, 0, 0}
         if self.flip then offset_x = 5 end
     end
 
-    add(projectile, projectile.new(self.x + offset_x, self.y + offset_y, angle, self.flip, 3, 11))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[1], self.y + offset_y + proj_offset_y[1], angle, self.flip, 3, 11))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[2], self.y + offset_y + proj_offset_y[2], angle, self.flip, 3, 11))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[3], self.y + offset_y + proj_offset_y[3], angle, self.flip, 3, 11))
     sfx(63)
 end
 
