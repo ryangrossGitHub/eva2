@@ -7,9 +7,8 @@ function _init()
     palt(10, true) 
 	palt(0, false)
     player = player.new(0, 0)
-    for i=1,200 do
-        add(flying_enemy, flying_enemy.new(rnd(LVL_WIDTH), rnd(64)))
-    end
+    lvl = lvl.new()
+    lvl:init()
     music(0)
 end
 
@@ -101,7 +100,7 @@ end
 
 function _draw()
     cls()
-    draw_map()
+    lvl:draw()
     camera(cam.x, cam.y)
     player:draw()
     flying_enemy_draw_all()

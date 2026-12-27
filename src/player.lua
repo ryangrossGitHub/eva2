@@ -287,7 +287,7 @@ end
 function player:update_fall()
     if not self.jump_start and 
         self.velocity >= 0 and -- falling down
-        (get_flag(self.x + 4, self.y + 28, 0) or get_flag(self.x + 12, self.y + 28, 0)) then 
+        (lvl:get_flag(self.x + 4, self.y + 28, 0) or lvl:get_flag(self.x + 12, self.y + 28, 0)) then 
         
         self.velocity = 0
         self.grounded = true
