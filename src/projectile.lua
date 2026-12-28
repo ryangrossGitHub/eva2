@@ -28,7 +28,11 @@ function projectile:update()
         self.x = self.x + x_speed
         self.y = self.y + y_speed
     elseif self.angle == 90 then
-        self.y = self.y - y_speed
+        if self.flip then
+            self.y = self.y + y_speed
+        else
+            self.y = self.y - y_speed
+        end
     end
 end
 
@@ -49,7 +53,11 @@ function projectile:draw()
             line(self.x, self.y, self.x+len, self.y+len, self.color)
         end
     elseif self.angle == 90 then
-        line(self.x, self.y, self.x, self.y-len, self.color)
+        if self.flip then
+            line(self.x, self.y, self.x, self.y+len, self.color)
+        else
+            line(self.x, self.y, self.x, self.y-len, self.color)
+        end
     end
 end
 
@@ -85,6 +93,17 @@ function projectile_update_all()
             end
         end
 
+        if not hit then
+            for e in all(rotating_enemy) do
+                if proj.x >= e.x and proj.x < e.x + 16
+                and proj.y >= e.y and proj.y < e.y + 16 then
+                    hit = true
+                    projectile_handle_collision(proj, e, "rotating")
+                    break
+                end
+            end
+        end
+
         if not hit and (proj.x < cam.x or proj.x > cam.x + 128
             or proj.y < cam.y or proj.y > cam.y + 128) then
             del(projectile, proj)
@@ -100,6 +119,8 @@ function projectile_handle_collision(proj, e, type)
             del(flying_enemy, e)
         elseif type == "standing" then
             del(standing_enemy, e)
+        elseif type == "rotating" then
+            del(rotating_enemy, e)
         end
         add(explosion, explosion.new(e.x - 4, e.y - 8))
         sfx(62)
