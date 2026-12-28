@@ -33,7 +33,27 @@ function player.new(x, y)
     self.fire_cooldown_time = 5
     self.jump_cooldown = 0
     self.jump_cooldown_time = 2
+    self.move_delay = 0
+    self.move_dir = nil
+    self.move_delay_time = 3
     return self
+end
+
+function player:move(dir)
+    if self.move_dir != dir then
+        self.move_dir = dir
+        self.move_delay = self.move_delay_time
+    else
+        if self.move_delay > 0 then
+            self.move_delay -= 1
+        else
+            if self.move_dir == "left" then
+                self.x -= 1
+            elseif self.move_dir == "right" then
+                self.x += 1
+            end
+        end
+    end
 end
 
 function player:fire()
@@ -129,6 +149,7 @@ end
 function player:pronee()
     self.torso_action = "prone"
     self.legs_action = "prone"
+    self.move_delay = self.move_delay_time
 end
 
 function player:drop()
@@ -148,6 +169,7 @@ function player:set_legs_run(run)
         self.legs_action = "run"
     else
         self.legs_action = "idle"
+        self.move_delay = self.move_delay_time
     end
 end
 

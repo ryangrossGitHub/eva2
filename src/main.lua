@@ -20,20 +20,20 @@ function _update60()
             player:jump()
 
             if btn(0) then
-                player.x = player.x - 1
+                player:move("left")
                 player:set_flip(true)
             elseif btn(1) then
-                player.x = player.x + 1
+                player:move("right")
                 player:set_flip(false)
             end
         end
     elseif btn(2) and btn(0) then
-        player.x = player.x - 1
+        player:move("left")
         player:look_up_45()
         player:set_flip(true)
         player:set_legs_run(true)
     elseif btn(2) and btn(1) then
-        player.x = player.x + 1
+        player:move("right")
         player:look_up_45()
         player:set_flip(false)
         player:set_legs_run(true)
@@ -41,24 +41,24 @@ function _update60()
         player:look_up()
         player:set_legs_run(false)
     elseif btn(3) and btn(0) then
-        player.x = player.x - 1
+        player:move("left")
         player:look_down_45()
         player:set_flip(true)
         player:set_legs_run(true)
     elseif btn(3) and btn(1) then
-        player.x = player.x + 1
+        player:move("right")
         player:look_down_45()
         player:set_flip(false)
         player:set_legs_run(true)
     elseif btn(3) then
         player:pronee()
     elseif btn(4) and btn(0) then
-        player.x = player.x - 1
+        player:move("left")
         player:look_side()
         player:set_flip(true)
         player:set_legs_run(true)
     elseif btn(4) and btn(1) then
-        player.x = player.x + 1
+        player:move("right")
         player:look_side()
         player:set_flip(false)
         player:set_legs_run(true)
@@ -66,12 +66,12 @@ function _update60()
         player:look_side()
         player:set_legs_run(false)
     elseif btn(0) then
-        player.x = player.x - 1
+        player:move("left")
         player:set_legs_run(true)
         player:set_torso_run(true)
         player:set_flip(true)
     elseif btn(1) then
-        player.x = player.x + 1
+        player:move("right")
         player:set_legs_run(true)
         player:set_torso_run(true)
         player:set_flip(false)
