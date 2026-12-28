@@ -68,15 +68,20 @@ function projectile_update_all()
         for e in all(flying_enemy) do
             if proj.x >= e.x and proj.x < e.x + 16
             and proj.y >= e.y and proj.y < e.y + 16 then
-                del(projectile, proj)
-                e.hp -= 1
-                if e.hp <= 0 then
-                    del(flying_enemy, e)
-                    add(explosion, explosion.new(e.x - 4, e.y - 8))
-                    sfx(62)
-                end
                 hit = true
+                projectile_handle_collision(proj, e, "flying")
                 break
+            end
+        end
+
+        if not hit then
+            for e in all(standing_enemy) do
+                if proj.x >= e.x + 8 and proj.x < e.x + 16
+                and proj.y >= e.y and proj.y < e.y + 24 then
+                    hit = true
+                    projectile_handle_collision(proj, e, "standing")
+                    break
+                end
             end
         end
 
@@ -84,5 +89,19 @@ function projectile_update_all()
             or proj.y < cam.y or proj.y > cam.y + 128) then
             del(projectile, proj)
         end
+    end
+end
+
+function projectile_handle_collision(proj, e, type)
+    del(projectile, proj)
+    e.hp -= 1
+    if e.hp <= 0 then
+        if type == "flying" then
+            del(flying_enemy, e)
+        elseif type == "standing" then
+            del(standing_enemy, e)
+        end
+        add(explosion, explosion.new(e.x - 4, e.y - 8))
+        sfx(62)
     end
 end

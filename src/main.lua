@@ -9,7 +9,7 @@ function _init()
     player = player.new(0, 0)
     lvl = lvl.new()
     lvl:init()
-    music(0)
+    -- music(0)
 end
 
 function _update60()
@@ -90,6 +90,7 @@ function _update60()
 
     player:update()
     flying_enemy_update_all()
+    standing_enemy_update_all()
     projectile_update_all()
     explosion_update_all()
 
@@ -105,5 +106,6 @@ function _draw()
     player:draw()
     flying_enemy_draw_all()
     explosion_draw_all()
+    standing_enemy_draw_all()
     projectile_draw_all()
 end

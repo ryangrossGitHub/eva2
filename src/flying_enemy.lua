@@ -14,8 +14,8 @@ function flying_enemy.new(x, y)
 end
 
 function flying_enemy:update()
-    if (self.x > cam.x and self.x < cam.x + 128) 
-        and (self.y > cam.y and self.y < cam.y + 128) then
+    if (self.x >= cam.x and self.x <= cam.x + 128) 
+        and (self.y >= cam.y and self.y <= cam.y + 128) then
         
         self:seek_player()
         if self.fire_cooldown == 0  and abs(flr(player.x - self.x)) < 64 then

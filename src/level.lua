@@ -52,25 +52,40 @@ end
 
 function lvl:init()
     local reset_spr = 207
-    local enemy_spr = 164
-    
+    local flying_enemy_spr = 164
+    local standing_enemy_spr = 166
+
     -- loop through actual map tiles (128 wide, 32 tall)
     for x = 0, 127 do
         for y = 0, 31 do 
-            if mget(x, y) == enemy_spr then
-                -- clear the 2x2 tile area
-                mset(x, y, reset_spr)
-                mset(x+1, y, reset_spr)
-                mset(x, y+1, reset_spr)
-                mset(x+1, y+1, reset_spr)
-
-                -- convert tile coords to pixels (* 8) and apply screen 2 offset
-                if y >= 16 then
-                    add(flying_enemy, flying_enemy.new(x * 8 + 1024, (y - 16) * 8))
-                else
-                    add(flying_enemy, flying_enemy.new(x * 8, y * 8))
-                end
+            if mget(x, y) == flying_enemy_spr then
+                lvl:add_enemy_from_map(x, y, reset_spr, 2, 2, "flying")
+            elseif mget(x, y) == standing_enemy_spr then
+                lvl:add_enemy_from_map(x, y, reset_spr, 2, 3, "standing")
             end
+        end
+    end
+end
+
+function lvl:add_enemy_from_map(x, y, reset_spr, reset_w, reset_h, type)
+    for i=0, reset_h-1 do
+        for j=0, reset_w-1 do
+            mset(x+j, y+i, reset_spr)
+        end
+    end
+
+    -- convert tile coords to pixels (* 8) and apply screen 2 offset
+    if y >= 16 then
+        if type == "flying" then
+            add(flying_enemy, flying_enemy.new(x * 8 + 1024, (y - 16) * 8))
+        elseif type == "standing" then
+            add(standing_enemy, standing_enemy.new(x * 8 + 1024, (y - 16) * 8))
+        end
+    else
+        if type == "flying" then
+            add(flying_enemy, flying_enemy.new(x * 8, y * 8))
+        elseif type == "standing" then
+            add(standing_enemy, standing_enemy.new(x * 8, y * 8))
         end
     end
 end
