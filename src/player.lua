@@ -34,7 +34,7 @@ function player.new(x, y)
     self.move_delay = 0
     self.move_dir = nil
     self.move_delay_time = 3
-    self.weapon = laser_weapon.new()
+    self.weapon = needler_weapon.new()
     return self
 end
 
