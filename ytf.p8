@@ -8,9 +8,10 @@ __lua__
 #include src/level.lua
 #include src/globals.lua
 #include src/explosion.lua
-#include src/flying_enemy.lua
-#include src/standing_enemy.lua
-#include src/rotating_enemy.lua
+#include src/enemy/flying_enemy.lua
+#include src/enemy/standing_enemy.lua
+#include src/enemy/rotating_enemy.lua
+#include src/weapon/laser_weapon.lua
 
 
 __gfx__

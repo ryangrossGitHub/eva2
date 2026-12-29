@@ -29,13 +29,12 @@ function player.new(x, y)
     self.jump_animation_flip = false
     self.animation_speed = 0.1
     self.animation_speed_jump = 0.2
-    self.fire_cooldown = 0
-    self.fire_cooldown_time = 5
     self.jump_cooldown = 0
     self.jump_cooldown_time = 2
     self.move_delay = 0
     self.move_dir = nil
     self.move_delay_time = 3
+    self.weapon = laser_weapon.new()
     return self
 end
 
@@ -57,60 +56,7 @@ function player:move(dir)
 end
 
 function player:fire()
-    if self.fire_cooldown > 0 then
-        return
-    end
-
-    self.fire_cooldown = self.fire_cooldown_time
-
-    local angle = 0
-    local offset_x = 17
-    local offset_y = 8
-    local proj_offset_x = {0, 0, 0}
-    local proj_offset_y = {-4, 0, 4}
-    if self.torso_action == "fire_0" then
-        if self.flip then offset_x = -6 end
-    elseif self.torso_action == "prone" then
-        offset_y = 23
-        offset_x = 31
-        if self.flip then offset_x = -4 end
-    elseif self.torso_action == "jump" then
-        if self.flip then offset_x = -6 end
-    elseif self.torso_action == "fire_45" then
-        angle = 45
-        offset_y = 0
-        offset_x = 17
-        proj_offset_x = {-4, 0, 4}
-        proj_offset_y = {-4, 0, 4}
-        if self.flip then 
-            offset_x = -1 
-            proj_offset_x = {4, 0, -4}
-            proj_offset_y = {-4, 0, 4}
-        end
-    elseif self.torso_action == "fire_n45" then
-        angle = -45
-        offset_y = 15
-        offset_x = 17
-        proj_offset_x = {4, 0, -4}
-        proj_offset_y = {-4, 0, 4}
-        if self.flip then 
-            offset_x = -2 
-            proj_offset_x = {4, 0, -4}
-            proj_offset_y = {4, 0, -4}
-        end
-    elseif self.torso_action == "fire_90" then
-        angle = 90
-        offset_y = -1
-        offset_x = 10
-        proj_offset_x = {4, 0, -4}
-        proj_offset_y = {0, 0, 0}
-        if self.flip then offset_x = 5 end
-    end
-
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[1], self.y + offset_y + proj_offset_y[1], angle, self.flip, 3, 11, 5, 1))
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[2], self.y + offset_y + proj_offset_y[2], angle, self.flip, 3, 11, 5, 1))
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[3], self.y + offset_y + proj_offset_y[3], angle, self.flip, 3, 11, 5, 1))
-    sfx(63)
+    self.weapon:fire(self.x, self.y, self.torso_action, self.flip)
 end
 
 function player:look_side()
@@ -277,9 +223,7 @@ function player:draw_prone()
 end
 
 function player:update()
-    if self.fire_cooldown > 0 then
-        self.fire_cooldown = self.fire_cooldown - 1
-    end
+    self.weapon:update()
 
     if self.legs_action == "run" then
         self.run_animation_legs_frame = self.run_animation_legs_frame + self.animation_speed
