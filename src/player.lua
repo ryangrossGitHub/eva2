@@ -107,9 +107,9 @@ function player:fire()
         if self.flip then offset_x = 5 end
     end
 
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[1], self.y + offset_y + proj_offset_y[1], angle, self.flip, 3, 11))
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[2], self.y + offset_y + proj_offset_y[2], angle, self.flip, 3, 11))
-    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[3], self.y + offset_y + proj_offset_y[3], angle, self.flip, 3, 11))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[1], self.y + offset_y + proj_offset_y[1], angle, self.flip, 3, 11, 5, 1))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[2], self.y + offset_y + proj_offset_y[2], angle, self.flip, 3, 11, 5, 1))
+    add(projectile, projectile.new(self.x + offset_x + proj_offset_x[3], self.y + offset_y + proj_offset_y[3], angle, self.flip, 3, 11, 5, 1))
     sfx(63)
 end
 

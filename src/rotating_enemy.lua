@@ -10,9 +10,9 @@ function rotating_enemy.new(x, y)
     self.flip = rnd({true, false})
     self.rotation_cooldown = 0
     self.rotation_cooldown_time = 20
-    self.fire_speed = 1.5
+    self.fire_speed = 1
     self.fire_cooldown = 100
-    self.fire_cooldown_time = 100
+    self.fire_cooldown_time = 200
     self.hp = 1
     return self
 end
@@ -22,7 +22,7 @@ function rotating_enemy:update()
         and (self.y >= cam.y and self.y <= cam.y + 128) then
         
         self:seek_player()
-        if self.fire_cooldown == 0 and abs(flr(player.x - self.x)) < 64 then
+        if self.fire_cooldown == 0 and abs(flr(player.x - self.x)) < 94 then
             local x = 0
             local y = 0
             if self.angle == 0 then
@@ -59,8 +59,8 @@ function rotating_enemy:update()
                 end
             end
 
-            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8))
-            sfx(63)
+            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8, 10, 3))
+            sfx(61)
             self.fire_cooldown = self.fire_cooldown_time
         end
     end

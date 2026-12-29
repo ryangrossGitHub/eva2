@@ -1,7 +1,7 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed, color)
+function projectile.new(x, y, angle, flip, speed, color, length, width)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
@@ -9,6 +9,8 @@ function projectile.new(x, y, angle, flip, speed, color)
     self.flip = flip
     self.speed = speed
     self.color = color
+    self.length = length
+    self.width = width
     return self
 end
 
@@ -37,26 +39,27 @@ function projectile:update()
 end
 
 function projectile:draw()
-    local len = 5
-    if self.angle == 0 then
-        line(self.x, self.y, self.x+len, self.y, self.color)
-    elseif self.angle == 45 then
-        if self.flip then
-            line(self.x, self.y, self.x-len, self.y-len, self.color)
-        else
-            line(self.x, self.y, self.x+len, self.y-len, self.color)
-        end
-    elseif self.angle == -45 then
-        if self.flip then
-            line(self.x, self.y, self.x-len, self.y+len, self.color)
-        else
-            line(self.x, self.y, self.x+len, self.y+len, self.color)
-        end
-    elseif self.angle == 90 then
-        if self.flip then
-            line(self.x, self.y, self.x, self.y+len, self.color)
-        else
-            line(self.x, self.y, self.x, self.y-len, self.color)
+    for offset = -flr((self.width-1)/2), flr(self.width/2) do
+        if self.angle == 0 then
+            line(self.x, self.y+offset, self.x+self.length, self.y+offset, self.color)
+        elseif self.angle == 45 then
+            if self.flip then
+                line(self.x, self.y+offset, self.x-self.length, self.y-self.length+offset, self.color)
+            else
+                line(self.x, self.y+offset, self.x+self.length, self.y-self.length+offset, self.color)
+            end
+        elseif self.angle == -45 then
+            if self.flip then
+                line(self.x, self.y+offset, self.x-self.length, self.y+self.length+offset, self.color)
+            else
+                line(self.x, self.y+offset, self.x+self.length, self.y+self.length+offset, self.color)
+            end
+        elseif self.angle == 90 then
+            if self.flip then
+                line(self.x+offset, self.y, self.x+offset, self.y+self.length, self.color)
+            else
+                line(self.x+offset, self.y, self.x+offset, self.y-self.length, self.color)
+            end
         end
     end
 end

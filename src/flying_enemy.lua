@@ -19,7 +19,7 @@ function flying_enemy:update()
         
         self:seek_player()
         if self.fire_cooldown == 0  and abs(flr(player.x - self.x)) < 64 then
-            add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8))
+            add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8, 5, 1))
             sfx(63)
             self.fire_cooldown = self.fire_cooldown_time
         end

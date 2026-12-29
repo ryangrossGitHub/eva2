@@ -17,7 +17,7 @@ function standing_enemy:update()
         and (self.y >= cam.y and self.y <= cam.y + 128) then
         
         if self.fire_cooldown == 0  and abs(flr(player.x - self.x)) < 84 then
-            add(projectile, projectile.new(self.x - 5, self.y + 5, 0, true, self.fire_speed, 8))
+            add(projectile, projectile.new(self.x - 5, self.y + 5, 0, true, self.fire_speed, 8, 5, 1))
             sfx(63)
             self.fire_cooldown = self.fire_cooldown_time
         end
