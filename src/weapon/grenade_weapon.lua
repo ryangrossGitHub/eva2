@@ -25,5 +25,5 @@ function grenade_weapon:fire(x, y, torso_action, flip)
     local proj = projectile.new(spawn_x, spawn_y, angle, flip, 3, color, 0, 0, false, false, true, true)
     proj.gravity_well = self.gravity_well
     add(projectile, proj)
-    sfx(60)
+    sfx(61)
 end

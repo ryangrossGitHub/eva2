@@ -1,38 +1,6 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile_launch_position(x, y, torso_action, flip)
-    local angle = 0
-    local offset_x = 17
-    local offset_y = 8
-    if torso_action == "fire_0" then
-        if flip then offset_x = -6 end
-    elseif torso_action == "prone" then
-        offset_y = 23
-        offset_x = 31
-        if flip then offset_x = -4 end
-    elseif torso_action == "jump" then
-        if flip then offset_x = -6 end
-    elseif torso_action == "fire_45" then
-        angle = 45
-        offset_y = 0
-        offset_x = 17
-        if flip then offset_x = -1 end
-    elseif torso_action == "fire_n45" then
-        angle = -45
-        offset_y = 15
-        offset_x = 17
-        if flip then offset_x = -2 end
-    elseif torso_action == "fire_90" then
-        angle = 90
-        offset_y = -1
-        offset_x = 10
-        if flip then offset_x = 5 end
-    end
-
-    return x + offset_x, y + offset_y, angle
-end
-
 function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive, gravity)
     local self = setmetatable({}, projectile)
     self.x = x
@@ -78,6 +46,11 @@ function projectile:update()
         return
     end
 
+    if self.gravity_well then
+        self:update_gravity_projectile()
+        return
+    end
+
     if self.gravity then
         self:update_grenade()
         return
@@ -118,12 +91,24 @@ function projectile:update()
     end
 end
 
+function projectile:update_gravity_projectile()
+    self.well_distance = self.well_distance or 64
+    local step = min(self.speed, self.well_distance)
+    local velocity = sqrt(self.velocity_x * self.velocity_x + self.velocity_y * self.velocity_y)
+    self.x += self.velocity_x / velocity * step
+    self.y += self.velocity_y / velocity * step
+    self.well_distance -= step
+    if self.well_distance <= 0 then
+        self:explode()
+    end
+end
+
 function projectile:pull_gravity_enemies(enemies, center_y, strength)
     for e in all(enemies) do
         local dx = self.x - (e.x + 8)
         local dy = self.y - (e.y + center_y)
         local distance = dist_euclidean(self.x, self.y, e.x + 8, e.y + center_y)
-        if distance <= 32 or self.captured[e] then
+        if distance <= 48 or self.captured[e] then
             self.captured[e] = true
             if distance > 0 then
                 local pull = min(strength, distance) / distance
@@ -217,7 +202,7 @@ end
 function projectile:draw()
     if self.gravity then
         if self.well_active then
-            circ(self.x, self.y, self.radius + 3, self.color)
+            circ(self.x, self.y, self.radius + self.well_time, self.color)
         end
         circfill(self.x, self.y, self.radius, self.color)
         return
@@ -295,7 +280,7 @@ function projectile_update_all()
 end
 
 function projectile_iterate_enemies(enemy_type, proj)
-    if proj.well_active then return end
+    if proj.gravity_well or proj.well_active then return end
     if proj.gravity and proj.removed then return end
     if proj.delayed_damage and proj.hit then return end
 
@@ -376,7 +361,39 @@ function projectile:explode()
         return
     end
 
-    add(explosion, explosion.new(self.x, self.y, "small"))
+    add(explosion, explosion.new(self.x - 8, self.y - 8, "small"))
     sfx(59)
     self.removed = true
+end
+
+function projectile_launch_position(x, y, torso_action, flip)
+    local angle = 0
+    local offset_x = 17
+    local offset_y = 8
+    if torso_action == "fire_0" then
+        if flip then offset_x = -6 end
+    elseif torso_action == "prone" then
+        offset_y = 23
+        offset_x = 31
+        if flip then offset_x = -4 end
+    elseif torso_action == "jump" then
+        if flip then offset_x = -6 end
+    elseif torso_action == "fire_45" then
+        angle = 45
+        offset_y = 0
+        offset_x = 17
+        if flip then offset_x = -1 end
+    elseif torso_action == "fire_n45" then
+        angle = -45
+        offset_y = 15
+        offset_x = 17
+        if flip then offset_x = -2 end
+    elseif torso_action == "fire_90" then
+        angle = 90
+        offset_y = -1
+        offset_x = 10
+        if flip then offset_x = 5 end
+    end
+
+    return x + offset_x, y + offset_y, angle
 end
