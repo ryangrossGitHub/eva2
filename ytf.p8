@@ -14,6 +14,8 @@ __lua__
 #include src/enemy/rotating_enemy.lua
 #include src/weapon/laser_weapon.lua
 #include src/weapon/needler_weapon.lua
+#include src/weapon/grenade_weapon.lua
+#include src/weapon/gravity_weapon.lua
 
 
 __gfx__

@@ -1,7 +1,39 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive)
+function projectile_launch_position(x, y, torso_action, flip)
+    local angle = 0
+    local offset_x = 17
+    local offset_y = 8
+    if torso_action == "fire_0" then
+        if flip then offset_x = -6 end
+    elseif torso_action == "prone" then
+        offset_y = 23
+        offset_x = 31
+        if flip then offset_x = -4 end
+    elseif torso_action == "jump" then
+        if flip then offset_x = -6 end
+    elseif torso_action == "fire_45" then
+        angle = 45
+        offset_y = 0
+        offset_x = 17
+        if flip then offset_x = -1 end
+    elseif torso_action == "fire_n45" then
+        angle = -45
+        offset_y = 15
+        offset_x = 17
+        if flip then offset_x = -2 end
+    elseif torso_action == "fire_90" then
+        angle = 90
+        offset_y = -1
+        offset_x = 10
+        if flip then offset_x = 5 end
+    end
+
+    return x + offset_x, y + offset_y, angle
+end
+
+function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive, gravity)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
@@ -22,10 +54,35 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking,
     self.delayed_damage_timer = 50
     self.hit = false
     self.explosive = explosive
+    if gravity then
+        self.gravity = 0.05
+        self.radius = 2
+        self.fuse = 90
+        self.velocity_x = flip and -speed or speed
+        self.velocity_y = 0
+        if angle == 45 then
+            self.velocity_y = -speed
+        elseif angle == -45 then
+            self.velocity_y = speed
+        elseif angle == 90 then
+            self.velocity_x = 0
+            self.velocity_y = -speed
+        end
+    end
     return self
 end
 
 function projectile:update()
+    if self.well_active then
+        self:update_gravity_well()
+        return
+    end
+
+    if self.gravity then
+        self:update_grenade()
+        return
+    end
+
     if not self.hit then
         local x_speed = self.speed
         local y_speed = self.speed
@@ -61,6 +118,90 @@ function projectile:update()
     end
 end
 
+function projectile:pull_gravity_enemies(enemies, center_y, strength)
+    for e in all(enemies) do
+        local dx = self.x - (e.x + 8)
+        local dy = self.y - (e.y + center_y)
+        local distance = dist_euclidean(self.x, self.y, e.x + 8, e.y + center_y)
+        if distance <= 32 or self.captured[e] then
+            self.captured[e] = true
+            if distance > 0 then
+                local pull = min(strength, distance) / distance
+                e.x += dx * pull
+                e.y += dy * pull
+            end
+        end
+    end
+end
+
+function projectile:pull_gravity_targets(strength)
+    self:pull_gravity_enemies(flying_enemy, 8, strength)
+    self:pull_gravity_enemies(standing_enemy, 12, strength)
+    self:pull_gravity_enemies(rotating_enemy, 8, strength)
+end
+
+function projectile:explode_gravity_enemies(enemies)
+    for e in all(enemies) do
+        if self.captured[e] then
+            e.hp = 0
+            del(enemies, e)
+            e:explode()
+        end
+    end
+end
+
+function projectile:update_gravity_well()
+    self:pull_gravity_targets(2)
+    self.well_time -= 1
+    if self.well_time <= 0 then
+        self:explode_gravity_enemies(flying_enemy)
+        self:explode_gravity_enemies(standing_enemy)
+        self:explode_gravity_enemies(rotating_enemy)
+        self.well_active = false
+        self.gravity_well = false
+        self:explode()
+    end
+end
+
+function projectile:update_grenade()
+    self.fuse -= 1
+    self.velocity_y = min(self.velocity_y + self.gravity, 4)
+
+    local left = cam.x + self.radius
+    local right = cam.x + 127 - self.radius
+    self.x += self.velocity_x
+    if self.x < left then
+        self.x = left
+        if self.velocity_x < 0 then self.velocity_x = -self.velocity_x end
+    elseif self.x > right then
+        self.x = right
+        if self.velocity_x > 0 then self.velocity_x = -self.velocity_x end
+    end
+
+    local top = cam.y + self.radius
+    if self.y < top then
+        self.y = top
+        if self.velocity_y < 0 then self.velocity_y = -self.velocity_y * 0.75 end
+    end
+
+    local steps = flr(abs(self.velocity_y)) + 1
+    local step = self.velocity_y / steps
+    for i = 1, steps do
+        local next_y = self.y + step
+        if next_y < top then
+            self.y = top
+            self.velocity_y = -self.velocity_y * 0.75
+            break
+        elseif step > 0 and
+            (lvl:get_flag(self.x - self.radius, next_y + self.radius, 0) or
+             lvl:get_flag(self.x + self.radius, next_y + self.radius, 0)) then
+            self.velocity_y = -self.velocity_y * 0.75
+            break
+        end
+        self.y = next_y
+    end
+end
+
 function projectile:seek_enemy()
     if self.closest.dist == 0 then return end
 
@@ -74,6 +215,14 @@ function projectile:seek_enemy()
 end
 
 function projectile:draw()
+    if self.gravity then
+        if self.well_active then
+            circ(self.x, self.y, self.radius + 3, self.color)
+        end
+        circfill(self.x, self.y, self.radius, self.color)
+        return
+    end
+
     for offset = -flr((self.width-1)/2), flr(self.width/2) do
         if self.angle == 0 then
             line(self.x, self.y+offset, self.x+self.length, self.y+offset, self.color)
@@ -111,6 +260,10 @@ function projectile_update_all()
         if not proj.removed then
             proj:update()
 
+            if proj.gravity and not proj.well_active and not proj.removed and proj.fuse <= 0 then
+                proj:explode()
+            end
+
             if proj.delayed_damage and proj.delayed_damage_time >= proj.delayed_damage_timer then
                 proj:explode()
                 proj.removed = true
@@ -127,7 +280,7 @@ function projectile_update_all()
             projectile_iterate_enemies("standing", proj)
             projectile_iterate_enemies("rotating", proj)
 
-            if not proj.hit and (proj.x < cam.x or proj.x > cam.x + 128
+            if not proj.gravity and not proj.hit and (proj.x < cam.x or proj.x > cam.x + 128
                 or proj.y < cam.y or proj.y > cam.y + 128) then
                 proj.removed = true
             end
@@ -142,6 +295,8 @@ function projectile_update_all()
 end
 
 function projectile_iterate_enemies(enemy_type, proj)
+    if proj.well_active then return end
+    if proj.gravity and proj.removed then return end
     if proj.delayed_damage and proj.hit then return end
 
     local enemy_table = flying_enemy
@@ -158,8 +313,9 @@ function projectile_iterate_enemies(enemy_type, proj)
 
     for e in all(enemy_table) do
         if e.on_screen then
-            if proj.x >= e.x + hit_box_x and proj.x < e.x + 16
-            and proj.y >= e.y and proj.y < e.y + hit_box_y then
+            local radius = proj.radius or 0
+            if proj.x + radius >= e.x + hit_box_x and proj.x - radius < e.x + 16
+            and proj.y + radius >= e.y and proj.y - radius < e.y + hit_box_y then
                 proj.hit = true
                 if proj.delayed_damage then
                     proj.target = e
@@ -167,7 +323,12 @@ function projectile_iterate_enemies(enemy_type, proj)
                     proj.target_offset_x = proj.x - e.x
                     proj.target_offset_y = proj.y - e.y
                 end
-                projectile_handle_collision(proj, e, enemy_type)
+                if proj.gravity_well then
+                    proj:explode()
+                else
+                    projectile_handle_collision(proj, e, enemy_type)
+                    if proj.gravity then proj:explode() end
+                end
                 break
             end
 
@@ -204,7 +365,17 @@ end
 
 function projectile:explode()
     if not self.explosive then return end
-    
+
+    if self.gravity_well then
+        if not self.well_active then
+            self.well_active = true
+            self.well_time = 20
+            self.captured = {}
+            self:pull_gravity_targets(0)
+        end
+        return
+    end
+
     add(explosion, explosion.new(self.x, self.y, "small"))
     sfx(59)
     self.removed = true
