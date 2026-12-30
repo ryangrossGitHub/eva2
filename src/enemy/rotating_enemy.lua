@@ -60,7 +60,7 @@ function rotating_enemy:update()
                 end
             end
 
-            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8, 10, 3, false))
+            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8, 10, 3, false, false))
             sfx(61)
             self.fire_cooldown = self.fire_cooldown_time
         end

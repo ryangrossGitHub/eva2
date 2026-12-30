@@ -1,7 +1,7 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed, color, length, width, seeking)
+function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
@@ -17,30 +17,38 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking)
         x = 0,
         y = 0
     }
+    self.delayed_damage = delayed_damage
+    self.delayed_damage_time = 0
+    self.delayed_damage_timer = 50
+    self.hit = false
     return self
 end
 
 function projectile:update()
-    local x_speed = self.speed
-    local y_speed = self.speed
-    if self.flip then
-        x_speed = -x_speed
-    end
-
-    if self.angle == 0 then
-        self.x = self.x + x_speed
-    elseif self.angle == 45 then
-        self.x = self.x + x_speed
-        self.y = self.y - y_speed
-    elseif self.angle == -45 then
-        self.x = self.x + x_speed
-        self.y = self.y + y_speed
-    elseif self.angle == 90 then
+    if not (self.delayed_damage and self.hit) then
+        local x_speed = self.speed
+        local y_speed = self.speed
         if self.flip then
-            self.y = self.y + y_speed
-        else
-            self.y = self.y - y_speed
+            x_speed = -x_speed
         end
+
+        if self.angle == 0 then
+            self.x = self.x + x_speed
+        elseif self.angle == 45 then
+            self.x = self.x + x_speed
+            self.y = self.y - y_speed
+        elseif self.angle == -45 then
+            self.x = self.x + x_speed
+            self.y = self.y + y_speed
+        elseif self.angle == 90 then
+            if self.flip then
+                self.y = self.y + y_speed
+            else
+                self.y = self.y - y_speed
+            end
+        end
+    else
+        self.delayed_damage_time += 1
     end
 
     if self.seeking then
@@ -95,25 +103,37 @@ end
 function projectile_update_all()
     for i = #projectile, 1, -1 do
         local proj = projectile[i]
-        proj:update()
+        if not proj.removed then
+            proj:update()
 
-        if proj.seeking then
-            proj.closest.dist = 0
+            if proj.delayed_damage and proj.delayed_damage_time >= proj.delayed_damage_timer then
+                proj:explode()
+                proj.removed = true
+            end
+
+            if proj.seeking then
+                proj.closest.dist = 0
+            end
+
+            projectile_iterate_enemies("flying", proj)
+            projectile_iterate_enemies("standing", proj)
+            projectile_iterate_enemies("rotating", proj)
+
+            if not proj.hit and (proj.x < cam.x or proj.x > cam.x + 128
+                or proj.y < cam.y or proj.y > cam.y + 128) then
+                proj.removed = true
+            end
         end
+    end
 
-        local hit = projectile_iterate_enemies("flying", proj)
-        if not hit then hit = projectile_iterate_enemies("standing", proj) end
-        if not hit then hit = projectile_iterate_enemies("rotating", proj) end
-
-        if not hit and (proj.x < cam.x or proj.x > cam.x + 128
-            or proj.y < cam.y or proj.y > cam.y + 128) then
-            del(projectile, proj)
+    for i = #projectile, 1, -1 do
+        if projectile[i].removed then
+            deli(projectile, i)
         end
     end
 end
 
 function projectile_iterate_enemies(enemy_type, proj)
-    local hit = false
     local enemy_table = flying_enemy
     local hit_box_x = 0
     local hit_box_y = 16
@@ -130,7 +150,7 @@ function projectile_iterate_enemies(enemy_type, proj)
         if e.on_screen then
             if proj.x >= e.x + hit_box_x and proj.x < e.x + 16
             and proj.y >= e.y and proj.y < e.y + hit_box_y then
-                hit = true
+                proj.hit = true
                 projectile_handle_collision(proj, e, enemy_type)
                 break
             end
@@ -145,22 +165,42 @@ function projectile_iterate_enemies(enemy_type, proj)
             end
         end
     end
-
-    return hit
 end
 
 function projectile_handle_collision(proj, e, type)
-    del(projectile, proj)
-    e.hp -= 1
-    if e.hp <= 0 then
-        if type == "flying" then
-            del(flying_enemy, e)
-        elseif type == "standing" then
-            del(standing_enemy, e)
-        elseif type == "rotating" then
-            del(rotating_enemy, e)
+    if (not proj.delayed_damage)
+    or (proj.delayed_damage and proj.delayed_damage_time >= proj.delayed_damage_timer) then
+        proj.removed = true
+        e.hp -= 1
+        if e.hp <= 0 then
+            if type == "flying" then
+                del(flying_enemy, e)
+            elseif type == "standing" then
+                del(standing_enemy, e)
+            elseif type == "rotating" then
+                del(rotating_enemy, e)
+            end
+
+            local explosion_x = e.x - 4
+            local explosion_y = e.y - 8
+            add(explosion, explosion.new(explosion_x, explosion_y, "large"))
+            sfx(62)
+
+            projectile_chain_reaction(explosion_x, explosion_y)
         end
-        add(explosion, explosion.new(e.x - 4, e.y - 8))
-        sfx(62)
     end
+end
+
+function projectile_chain_reaction(x, y)
+    for p in all(projectile) do
+        if dist_euclidean(p.x, p.y, x, y) < 16 then
+            p:explode()
+            p.removed = true
+        end
+    end
+end
+
+function projectile:explode()
+    add(explosion, explosion.new(self.x, self.y, "small"))
+    sfx(59)
 end

@@ -53,6 +53,6 @@ function needler_weapon:fire(x, y, torso_action, flip)
         if flip then offset_x = 5 end
     end
 
-    add(projectile, projectile.new(x + offset_x, y + offset_y, angle, flip, 4, 14, 0, 1, true))
+    add(projectile, projectile.new(x + offset_x, y + offset_y, angle, flip, 4, 14, 0, 1, true, true))
     sfx(60)
 end
