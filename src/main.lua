@@ -6,7 +6,7 @@ cam = {
 function _init()
     palt(10, true) 
 	palt(0, false)
-    weapon = grenade_weapon.new()
+    weapon = laser_weapon.new()
     player = player.new(0, 0, weapon)
     lvl = lvl.new()
     lvl:init()
@@ -96,7 +96,10 @@ function _update60()
     projectile_update_all()
     explosion_update_all()
 
-    cam.x = player.x - 24
+    if cam.x < LVL_WIDTH - 128 then 
+        cam.x = player.x - 24
+        boss:update() 
+    end
     if cam.x < 0 then cam.x = 0 end
     if cam.x > LVL_WIDTH - 128 then cam.x = LVL_WIDTH - 128 end
 end
