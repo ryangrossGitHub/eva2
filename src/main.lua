@@ -6,7 +6,7 @@ cam = {
 function _init()
     palt(10, true) 
 	palt(0, false)
-    weapon = gravity_weapon.new()
+    weapon = grenade_weapon.new()
     player = player.new(0, 0, weapon)
     lvl = lvl.new()
     lvl:init()

@@ -22,6 +22,9 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking,
     self.delayed_damage_timer = 50
     self.hit = false
     self.explosive = explosive
+    self.blink = true
+    self.blink_count = 0
+    self.blink_timer = 5
     if gravity then
         self.gravity = 0.05
         self.radius = 2
@@ -201,10 +204,26 @@ end
 
 function projectile:draw()
     if self.gravity then
+        if self.gravity_well then
+           circfill(self.x, self.y, self.radius + 2, 1) 
+        end
+        circfill(self.x, self.y, self.radius, self.color)
+
         if self.well_active then
             circ(self.x, self.y, self.radius + self.well_time, self.color)
         end
-        circfill(self.x, self.y, self.radius, self.color)
+
+        if self.blink then
+            pset(self.x + 1, self.y - 1, 8)
+        end
+
+        if self.blink_count <= self.blink_timer then
+            self.blink_count += 1
+        else
+            self.blink = not self.blink
+            self.blink_count = 0
+        end
+
         return
     end
 
