@@ -156,6 +156,11 @@ function rotating_enemy:draw()
     end
 end
 
+function rotating_enemy:explode()
+    add(explosion, explosion.new(self.x - 8, self.y - 12, "large"))
+    sfx(62)
+end
+
 function rotating_enemy_draw_all()
     for e in all(rotating_enemy) do
         e:draw()

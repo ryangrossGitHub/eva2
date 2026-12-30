@@ -46,6 +46,11 @@ function flying_enemy:draw()
     spr(164, self.x, self.y, 2, 2)
 end
 
+function flying_enemy:explode()
+    add(explosion, explosion.new(self.x - 4, self.y - 8, "large"))
+    sfx(62)
+end
+
 function flying_enemy_draw_all()
     for e in all(flying_enemy) do
         e:draw()

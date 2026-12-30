@@ -37,6 +37,11 @@ function standing_enemy:draw()
     spr(183, self.x+8, self.y+16, 1, 1)
 end
 
+function standing_enemy:explode()
+    add(explosion, explosion.new(self.x - 4, self.y - 8, "large"))
+    sfx(62)
+end
+
 function standing_enemy_draw_all()
     for e in all(standing_enemy) do
         e:draw()

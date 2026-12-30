@@ -13,8 +13,44 @@ end
 function explosion:update()
     self.timer += 1
 
-    if self.timer > 15 then
+    if self.timer >= 15 then
         del(explosion, self)
+        return
+    end
+
+    local collateral_size = 16
+    if self.size == "small" then
+        collateral_size = 8
+    end
+
+    self:handle_projectile_collateral(collateral_size)
+    self:handle_enemy_collateral(self.x, self.y, flying_enemy, collateral_size)
+    self:handle_enemy_collateral(self.x, self.y, standing_enemy, collateral_size)
+    self:handle_enemy_collateral(self.x, self.y, rotating_enemy, collateral_size)
+end
+
+function explosion:handle_projectile_collateral(collateral_size)
+    local radius = collateral_size / 2
+    local x = self.x + radius
+    local y = self.y + radius
+    for p in all(projectile) do
+        if not p.removed and dist_euclidean(p.x, p.y, x, y) < radius then
+            p:explode()
+        end
+    end
+end
+
+function explosion:handle_enemy_collateral(x, y, table, collateral_size)
+    for e in all(table) do
+        if e.on_screen then
+            if dist_euclidean(e.x, e.y, x, y) < collateral_size then
+                e.hp -= 1
+                if e.hp <= 0 then
+                    del(table, e)
+                    e:explode()
+                end
+            end
+        end
     end
 end
 
