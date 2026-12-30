@@ -1,7 +1,7 @@
 player = {}
 player.__index = player
 
-function player.new(x, y)
+function player.new(x, y, weapon)
     local self = setmetatable({}, player)
     self.x = x
     self.y = y
@@ -34,7 +34,7 @@ function player.new(x, y)
     self.move_delay = 0
     self.move_dir = nil
     self.move_delay_time = 3
-    self.weapon = needler_weapon.new()
+    self.weapon = weapon
     return self
 end
 

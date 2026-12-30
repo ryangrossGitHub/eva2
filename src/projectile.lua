@@ -1,7 +1,7 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage)
+function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
@@ -21,6 +21,7 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking,
     self.delayed_damage_time = 0
     self.delayed_damage_timer = 50
     self.hit = false
+    self.explosive = explosive
     return self
 end
 
@@ -202,6 +203,8 @@ function projectile_handle_collision(proj, e, type)
 end
 
 function projectile:explode()
+    if not self.explosive then return end
+    
     add(explosion, explosion.new(self.x, self.y, "small"))
     sfx(59)
     self.removed = true
