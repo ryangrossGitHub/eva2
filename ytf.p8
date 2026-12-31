@@ -4,6 +4,7 @@ __lua__
 
 #include src/main.lua
 #include src/player.lua
+#include src/boss.lua
 #include src/projectile.lua
 #include src/level.lua
 #include src/globals.lua
