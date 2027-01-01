@@ -4,7 +4,6 @@ __lua__
 
 #include src/main.lua
 #include src/player.lua
-#include src/boss.lua
 #include src/projectile.lua
 #include src/level.lua
 #include src/globals.lua
@@ -17,6 +16,7 @@ __lua__
 #include src/weapon/needler_weapon.lua
 #include src/weapon/grenade_weapon.lua
 #include src/weapon/gravity_weapon.lua
+#include src/boss/grinch.lua
 
 
 __gfx__
