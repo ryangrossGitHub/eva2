@@ -16,8 +16,6 @@ __lua__
 #include src/weapon/needler_weapon.lua
 #include src/weapon/grenade_weapon.lua
 #include src/weapon/gravity_weapon.lua
-#include src/boss/grinch.lua
-
 
 __gfx__
 aaaaaa000aaaaaaaaaaaaaaaaaaaaaaaaaaaa000aaaaa070aaaaaaaaaaaaaaaaaa044400aaaaaaaaaaaaaaa0780aaaaaaaa000aaaaaaaaaa0000000000000000

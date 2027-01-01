@@ -63,6 +63,8 @@ function laser_weapon:fire(x, y, torso_action, flip)
         proj_offset_x = {4, 0, -4}
         proj_offset_y = {0, 0, 0}
         if flip then offset_x = 5 end
+
+        flip = false
     end
 
     add(projectile, projectile.new(x + offset_x + proj_offset_x[1], y + offset_y + proj_offset_y[1], angle, flip, 3, 11, 5, 1, false, false, false))

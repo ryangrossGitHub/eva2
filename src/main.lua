@@ -8,10 +8,9 @@ function _init()
 	palt(0, false)
     weapon = laser_weapon.new()
     player = player.new(0, 0, weapon)
-    boss = grinch.new()
     lvl = lvl.new()
     lvl:init()
-    -- music(0)
+    music(0)
 end
 
 function _update60()
@@ -97,17 +96,20 @@ function _update60()
     projectile_update_all()
     explosion_update_all()
 
-    if cam.x < LVL_WIDTH - 128 then 
-        cam.x = player.x - 24
-        boss:update() 
-    end
+    if cam.x < LVL_WIDTH - 128 then cam.x = player.x - 24 end
     if cam.x < 0 then cam.x = 0 end
-    if cam.x > LVL_WIDTH - 128 then cam.x = LVL_WIDTH - 128 end
+    if cam.x > LVL_WIDTH - 128 then 
+        cam.x = LVL_WIDTH - 128 
+    end
+
+    if player.x >= LVL_WIDTH - 16 then
+        load("ytf_boss1.p8")
+    end
 end
 
 function _draw()
     cls()
-    -- lvl:draw()
+    lvl:draw()
     camera(cam.x, cam.y)
     flying_enemy_draw_all()
     explosion_draw_all()
@@ -115,5 +117,4 @@ function _draw()
     rotating_enemy_draw_all()
     player:draw()
     projectile_draw_all()
-    boss:draw()
 end
