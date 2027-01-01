@@ -10,7 +10,7 @@ function _init()
     player = player.new(0, 0, weapon)
     lvl = lvl.new()
     lvl:init()
-    music(0)
+    -- music(0)
 end
 
 function _update60()
