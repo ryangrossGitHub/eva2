@@ -4,13 +4,15 @@ cam = {
 }
 
 is_talking = true
+boss_fire_timer = 0
+boss_fire_rate = 30
 
 function _init()
     palt(10, true) 
 	palt(0, false)
-    weapon = laser_weapon.new()
+    weapon = gravity_weapon.new()
     player = player.new(0, 0, weapon)
-    lvl = lvl.new()
+    lvl = lvl.new(75, 3, 50)
     lvl:init()
     boss = compile_spr(boss2_spr, 0)
     -- music(0)
@@ -96,6 +98,7 @@ function _update60()
     flying_enemy_update_all()
     standing_enemy_update_all()
     rotating_enemy_update_all()
+    spark_update_all()
     projectile_update_all()
     explosion_update_all()
 
@@ -104,19 +107,28 @@ function _update60()
     else
         mouth_open = 0
     end
+    boss_fire_timer += 1
+
+    if boss_fire_timer >= boss_fire_rate then
+        -- add(projectile, projectile.new(50, 40, -45, false, 1.5, 1, 0, 0, false, false, true, true))
+        -- add(projectile, projectile.new(80, 40, -45, true, 1.5, 1, 0, 0, false, false, true, true))
+        -- sfx(61)
+        boss_fire_timer = 0
+    end
 end
 
 function _draw()
     cls()
     lvl:draw()
     local bob_y = flr(sin(time() * 1) + 1)
-    draw_talking_face(boss, 32, bob_y, 96, 96, 67, mouth_open)
+    draw_talking_face(boss, 35, bob_y, 96, 96, 67, mouth_open)
     flying_enemy_draw_all()
     explosion_draw_all()
     standing_enemy_draw_all()
     rotating_enemy_draw_all()
     player:draw()
     projectile_draw_all()
+    spark_draw_all()
 end
 
 function compile_spr(data, trans_col)

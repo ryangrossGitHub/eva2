@@ -7,5 +7,6 @@ function gravity_weapon.new()
     local self = setmetatable(grenade_weapon.new(), gravity_weapon)
     self.gravity_well = true
     self.fire_cooldown_time = 60
+    self.damage = 10
     return self
 end

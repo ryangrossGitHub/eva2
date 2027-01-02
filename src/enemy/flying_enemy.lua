@@ -1,16 +1,17 @@
 flying_enemy = {}
 flying_enemy.__index = flying_enemy
 
-function flying_enemy.new(x, y)
+function flying_enemy.new(x, y, fire_cooldown_time, fire_speed, hp)
     local self = setmetatable({}, flying_enemy)
     self.x = x
     self.y = y
     self.speed = 0.2
-    self.fire_speed = 1.5
+    self.fire_speed = fire_speed or 1.5
     self.fire_cooldown = 100
-    self.fire_cooldown_time = 100
+    self.fire_cooldown_time = fire_cooldown_time or 100
     self.on_screen = false
-    self.hp = 1
+    self.hp = hp or 5
+    self.damage = 1
     return self
 end
 
@@ -21,7 +22,7 @@ function flying_enemy:update()
         
         self:seek_player()
         if self.fire_cooldown == 0  and abs(flr(player.x - self.x)) < 64 then
-            add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8, 5, 1, false, false))
+            add(projectile, projectile.new(self.x - 5, self.y + 10, 0, true, self.fire_speed, 8, 5, 1, false, false, false, false, self.damage))
             sfx(63)
             self.fire_cooldown = self.fire_cooldown_time
         end
@@ -49,6 +50,11 @@ end
 function flying_enemy:explode()
     add(explosion, explosion.new(self.x - 4, self.y - 8, "large"))
     sfx(62)
+end
+
+function flying_enemy:hit()
+    spark_burst(self, 16)
+    sfx(58)
 end
 
 function flying_enemy_draw_all()

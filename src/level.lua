@@ -1,8 +1,11 @@
 lvl = {}
 lvl.__index = lvl
 
-function lvl.new()
+function lvl.new(fire_cooldown_time, fire_speed, hp)
     local self = setmetatable({}, lvl)
+    self.fire_cooldown_time = fire_cooldown_time
+    self.fire_speed = fire_speed
+    self.hp = hp
     return self
 end
 
@@ -90,7 +93,7 @@ function lvl:add_enemy_from_map(x, y, reset_spr, reset_w, reset_h, type)
     elseif type == "standing" then
         add(standing_enemy, standing_enemy.new(px, py))
     elseif type == "rotating" then
-        add(rotating_enemy, rotating_enemy.new(px, py))
+        add(rotating_enemy, rotating_enemy.new(px, py, self.fire_cooldown_time, self.fire_speed, self.hp))
     end
 
 end

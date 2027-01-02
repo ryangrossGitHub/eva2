@@ -1,7 +1,7 @@
 projectile = {}
 projectile.__index = projectile
 
-function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive, gravity)
+function projectile.new(x, y, angle, flip, speed, color, length, width, seeking, delayed_damage, explosive, gravity, damage)
     local self = setmetatable({}, projectile)
     self.x = x
     self.y = y
@@ -12,6 +12,7 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking,
     self.length = length
     self.width = width
     self.seeking = seeking
+    self.damage = damage
     self.closest = {
         dist = 0,
         x = 0,
@@ -25,7 +26,7 @@ function projectile.new(x, y, angle, flip, speed, color, length, width, seeking,
     self.blink = true
     self.blink_count = 0
     self.blink_timer = 5
-    if gravity then
+    if gravity == true then
         self.gravity = 0.05
         self.radius = 2
         self.fuse = 90
@@ -352,7 +353,7 @@ function projectile_handle_collision(proj, e, type)
     if (not proj.delayed_damage)
     or (proj.delayed_damage and proj.delayed_damage_time >= proj.delayed_damage_timer) then
         proj.removed = true
-        e.hp -= 1
+        e.hp -= proj.damage
         if e.hp <= 0 then
             if type == "flying" then
                 del(flying_enemy, e)
@@ -363,6 +364,8 @@ function projectile_handle_collision(proj, e, type)
             end
 
             e:explode()
+        else
+            e:hit()
         end
     end
 end

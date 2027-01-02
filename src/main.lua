@@ -6,11 +6,11 @@ cam = {
 function _init()
     palt(10, true) 
 	palt(0, false)
-    weapon = laser_weapon.new()
+    weapon = gravity_weapon.new()
     player = player.new(0, 0, weapon)
     lvl = lvl.new()
     lvl:init()
-    -- music(0)
+    music(0)
 end
 
 function _update60()
@@ -93,6 +93,7 @@ function _update60()
     flying_enemy_update_all()
     standing_enemy_update_all()
     rotating_enemy_update_all()
+    spark_update_all()
     projectile_update_all()
     explosion_update_all()
 
@@ -117,4 +118,5 @@ function _draw()
     rotating_enemy_draw_all()
     player:draw()
     projectile_draw_all()
+    spark_draw_all()
 end

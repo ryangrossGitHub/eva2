@@ -2,7 +2,7 @@ rotating_enemy = {}
 rotating_enemy.__index = rotating_enemy
 rotation_angles = {0, 45, -45, 90}
 
-function rotating_enemy.new(x, y)
+function rotating_enemy.new(x, y, fire_cooldown_time, fire_speed, hp)
     local self = setmetatable({}, rotating_enemy)
     self.x = x
     self.y = y
@@ -10,11 +10,12 @@ function rotating_enemy.new(x, y)
     self.flip = rnd({true, false})
     self.rotation_cooldown = 0
     self.rotation_cooldown_time = 20
-    self.fire_speed = 1
+    self.fire_speed = fire_speed or 1
     self.fire_cooldown = 100
-    self.fire_cooldown_time = 200
+    self.fire_cooldown_time = fire_cooldown_time or 200
     self.on_screen = false
-    self.hp = 1
+    self.hp = hp or 20
+    self.damage = 3
     return self
 end
 
@@ -60,7 +61,7 @@ function rotating_enemy:update()
                 end
             end
 
-            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8, 10, 3, false, false))
+            add(projectile, projectile.new(x, y, self.angle, self.flip, self.fire_speed, 8, 10, 3, false, false, false, false, self.damage))
             sfx(61)
             self.fire_cooldown = self.fire_cooldown_time
         end
@@ -159,6 +160,11 @@ end
 function rotating_enemy:explode()
     add(explosion, explosion.new(self.x - 8, self.y - 12, "large"))
     sfx(62)
+end
+
+function rotating_enemy:hit()
+    spark_burst(self, type == "standing" and 24 or 16)
+    sfx(58)
 end
 
 function rotating_enemy_draw_all()
